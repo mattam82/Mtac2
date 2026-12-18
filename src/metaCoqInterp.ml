@@ -36,10 +36,11 @@ let glob_mtac_type ist r =
     let sigma = Evd.from_env env in
     let body = Global.lookup_constant c in
     let ty = body.const_type in
-    let sigma, ty, ret = match body.const_universes with
-      | Declarations.Monomorphic ->
+    let sigma, ty, ret =
+      if not (Declareops.constant_is_polymorphic body) then
           sigma, ty, (fun ty -> MonoProgram ty) (* constraints already registered *)
-      | Declarations.Polymorphic au ->
+      else
+          let au = Declareops.constant_polymorphic_context body in
           (* need to instantiate and register the abstract universes a *)
           (* TODO: find out why UnivFlexible needs a bool & select correct bool. *)
           let sigma, inst = Evd.fresh_abstract_instance ~rigid:(Evd.UnivFlexible true) sigma au in
